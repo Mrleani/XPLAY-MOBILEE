@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>X-PLAY POWER HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #030308; --panel: rgba(10, 10, 25, 0.75); --border: rgba(168, 85, 247, 0.2);
+  --neon: #a855f7; --text: #ffffff; --text-m: #8b8ba3;
+  --neon-g: #22c55e; --neon-c: #06b6d4; --neon-r: #ef4444; --neon-y: #eab308;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Rajdhani', sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 12px; overflow-x: hidden; position: relative; }
+
+body::before {
+  content: ''; position: fixed; top: -100px; left: -100px; width: 300px; height: 300px;
+  z-index: 0; pointer-events: none; background: radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%);
+}
+
+#splash {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #030308;
+  z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.x-logo { font-family: 'Orbitron', sans-serif; font-size: 4.5rem; font-weight: 900; color: var(--neon); text-shadow: 0 0 25px var(--neon); }
+
+.container { position: relative; z-index: 1; max-width: 450px; margin: 0 auto; }
+header {
+  background: var(--panel); backdrop-filter: blur(15px); border: 1px solid var(--border);
+  border-radius: 16px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+}
+.time { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; text-shadow: 0 0 8px var(--neon); }
+.date { font-size: 0.8rem; color: var(--text-m); font-weight: 600; text-transform: uppercase; }
+
+/* 12 ქარდის მენიუ */
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.card {
+  background: var(--panel); backdrop-filter: blur(10px); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); min-height: 102px;
+}
+.card:active { transform: scale(0.94); filter: brightness(1.2); border-color: var(--neon); }
+.card-icon { font-size: 1.7rem; margin-bottom: 6px; color: var(--neon); text-shadow: 0 0 10px var(--neon); transition: transform 0.2s; }
+.card:active .card-icon { transform: scale(1.1); }
+.card-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: 800; margin-bottom: 2px; letter-spacing: 0.3px; }
+.card-desc { font-size: 0.7rem; color: var(--text-m); font-weight: 500; }
+
+/* მოდალები (overlays) გლუვი ეფექტით */
+.overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3,3,8,0.98);
+  backdrop-filter: blur(20px); z-index: 100; display: none; flex-direction: column; padding: 20px; 
+  opacity: 0; transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto;
+}
+.overlay.active { display: flex; opacity: 1; }
+.overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.overlay-title { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--neon); }
+.close-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 35px; height: 35px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: background 0.2s; }
+.close-btn:active { background: rgba(255,255,255,0.2); }
+
+.neon-box { background: var(--panel); border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 10px; }
+.input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.n-input { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--border); padding: 11px; border-radius: 8px; color: #fff; outline: none; font-size: 0.95rem; transition: border-color 0.2s; }
+.n-input:focus { border-color: var(--neon); }
+.n-btn { background: var(--neon); border: none; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 800; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; cursor: pointer; transition: opacity 0.2s; text-shadow: 0 0 3px #000; }
+.n-btn:active { transform: scale(0.96); opacity: 0.9; }
+
+/* TO-DO LIST */
+.todo-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.todo-text { font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+.todo-text.done { text-decoration: line-through; color: var(--text-m); }
+.del-btn { background: none; border: none; color: var(--neon-r); font-weight: 700; font-size: 1rem; cursor: pointer; padding: 0 5px; }
+
+/* THEME PICKER */
+.color-picker { display: flex; gap: 12px; justify-content: center; margin-top: 15px; }
+.color-dot { width: 38px; height: 38px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; transition: transform 0.2s; }
+.color-dot:active { transform: scale(0.85); }
+
+/* STANDARD CALCULATOR */
+.calc-screen { width: 100%; background: #000; border: 1px solid var(--border); border-radius: 10px; padding: 15px; text-align: right; font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--neon-c); margin-bottom: 12px; min-height: 58px; overflow: hidden; word-break: break-all; text-shadow: 0 0 5px rgba(6,182,212,0.5); }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-btn { background: var(--panel); border: 1px solid var(--border); color: #fff; padding: 14px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all 0.15s; }
+.calc-btn:active { background: var(--border); transform: scale(0.93); }
+.calc-op { color: var(--neon-y); }
+.calc-eq { background: var(--neon); color: #fff; grid-column: span 2; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%) translateY(20px); background: #fff; color: #000; padding: 8px 18px; border-radius: 30px; font-weight: 800; font-size: 0.8rem; z-index: 1000; opacity: 0; pointer-events: none; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-family: 'Orbitron', sans-serif; }
+.toast.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="splash"><div class="x-logo">X-HUB</div></div>
+
+<div class="container">
+  <header>
+    <div class="header-left">
+      <div id="clock" class="time">00:00</div>
+      <div id="date" class="date">SYSTEM ACTIVE</div>
+    </div>
+    <div style="font-family:'Orbitron'; font-weight:800; font-size:0.85rem; color:var(--neon)">POWER HUB</div>
+  </header>
+
+  <div class="menu-grid">
+    <div class="card" onclick="openOverlay('timer')"><div class="card-icon">⏱️</div><div class="card-title">TIMER</div><div class="card-desc">სტანდარტული ტაიმერი</div></div>
+    <div class="card" onclick="openOverlay('weather')"><div class="card-icon">🌤️</div><div class="card-title">WEATHER</div><div class="card-desc">ამინდის მაჩვენებელი</div></div>
+    <div class="card" onclick="openOverlay('calc')"><div class="card-icon">🧮</div><div class="card-title">CALCULATOR</div><div class="card-desc">მათემატიკური გამოთვლები</div></div>
+    
+    <div class="card" onclick="openOverlay('tracker')"><div class="card-icon">🦾</div><div class="card-title">CYBER-X</div><div class="card-desc">ვარჯიშის ქაუნთერი</div></div>
+    <div class="card" onclick="openOverlay('vault')"><div class="card-icon">🔑</div><div class="card-title">GHOSTVAULT</div><div class="card-desc">დაცული სეიფი</div></div>
+    <div class="card" onclick="openOverlay('converter')"><div class="card-icon">💾</div><div class="card-title">STORAGE CALC</div><div class="card-desc">IT კონვერტერი</div></div>
+    <div class="card" onclick="openOverlay('tasks')"><div class="card-icon">📝</div><div class="card-title">QUICK TASKS</div><div class="card-desc">დღის საქმეები</div></div>
+    <div class="card" onclick="openOverlay('passgen')"><div class="card-icon">🔐</div><div class="card-title">PASSWORD GEN</div><div class="card-desc">პაროლის შექმნა</div></div>
+    <div class="card" onclick="openOverlay('network')"><div class="card-icon">📡</div><div class="card-title">NET INFO</div><div class="card-desc">ქსელის მონიტორი</div></div>
+    <div class="card" onclick="openOverlay('battery')"><div class="card-icon">🔋</div><div class="card-title">BATTERY</div><div class="card-desc">ელემენტის სტატუსი</div></div>
+    <div class="card" onclick="openOverlay('theme')"><div class="card-icon">🎨</div><div class="card-title">UI THEME</div><div class="card-desc">დიზაინის შეცვლა</div></div>
+    <div class="card" onclick="clearAllData()"><div class="card-icon" style="color:var(--neon-r)">🗑️</div><div class="card-title" style="color:var(--neon-r)">RESET HUB</div><div class="card-desc">ქეშის გასუფთავება</div></div>
+  </div>
+</div>
+
+<div id-overlay="timer" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">STANDARD TIMER</div><button class="close-btn" onclick="closeOverlay('timer')">✕</button></div>
+  <div style="font-family:'Orbitron'; font-size:4rem; font-weight:900; text-align:center; margin:15px 0; color:var(--neon-c); text-shadow:0 0 10px var(--neon-c);" id="timer-display">00:00</div>
+  <div class="input-row">
+    <input type="number" id="timer-min" class="n-input" placeholder="წთ" min="0" max="180">
+    <input type="number" id="timer-sec" class="n-input" placeholder="წმ" min="0" max="59">
+  </div>
+  <div class="input-row">
+    <button class="n-btn" style="flex:1; background:var(--neon-g);" onclick="startStandardTimer()">START</button>
+    <button class="n-btn" style="flex:1; background:var(--neon-r);" onclick="stopStandardTimer()">STOP</button>
+  </div>
+</div>
+
+<div id-overlay="weather" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">LIVE WEATHER</div><button class="close-btn" onclick="closeOverlay('weather')">✕</button></div>
+  <div class="neon-box" style="text-align:center; padding:25px 10px;">
+    <div id="weath-icon" style="font-size:3.5rem; margin-bottom:5px;">🌍</div>
+    <div id="weath-temp" style="font-family:'Orbitron'; font-size:3rem; font-weight:900; color:#fff;">--°C</div>
+    <div id="weath-status" style="font-weight:700; color:var(--neon-c); margin-top:5px; text-transform:uppercase;">სტატუსი: LOADING...</div>
+    <div id="weath-loc" style="font-size:0.85rem; color:var(--text-m); margin-top:8px;">GEO-LOCATION GPS</div>
+  </div>
+  <button class="n-btn" style="width:100%;" onclick="fetchWeather()">განახლება 🔄</button>
+</div>
+
+<div id-overlay="calc" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">UTILITY CALCULATOR</div><button class="close-btn" onclick="closeOverlay('calc')">✕</button></div>
+  <div class="calc-screen" id="calc-display">0</div>
+  <div class="calc-grid">
+    <button class="calc-btn calc-op" onclick="pressCalc('C')">C</button>
+    <button class="calc-btn calc-op" onclick="pressCalc('del')">⌫</button>
+    <button class="calc-btn calc-op" onclick="pressCalc('/')">/</button>
+    <button class="calc-btn calc-op" onclick="pressCalc('*')">×</button>
+    
+    <button class="calc-btn" onclick="pressCalc('7')">7</button>
+    <button class="calc-btn" onclick="pressCalc('8')">8</button>
+    <button class="calc-btn" onclick="pressCalc('9')">9</button>
+    <button class="calc-btn calc-op" onclick="pressCalc('-')">-</button>
+    
+    <button class="calc-btn" onclick="pressCalc('4')">4</button>
+    <button class="calc-btn" onclick="pressCalc('5')">5</button>
+    <button class="calc-btn" onclick="pressCalc('6')">6</button>
+    <button class="calc-btn calc-op" onclick="pressCalc('+')">+</button>
+    
+    <button class="calc-btn" onclick="pressCalc('1')">1</button>
+    <button class="calc-btn" onclick="pressCalc('2')">2</button>
+    <button class="calc-btn" onclick="pressCalc('3')">3</button>
+    <button class="calc-btn calc-eq" onclick="pressCalc('=')">=</button>
+    
+    <button class="calc-btn" style="grid-column: span 2;" onclick="pressCalc('0')">0</button>
+    <button class="calc-btn" onclick="pressCalc('.')">.</button>
+  </div>
+</div>
+
+<div id-overlay="tracker" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">CYBER-X PUSH-UPS</div><button class="close-btn" onclick="closeOverlay('tracker')">✕</button></div>
+  <div style="font-family:'Orbitron'; font-size:4.5rem; font-weight:900; text-align:center; margin:20px 0; color:var(--neon-g); text-shadow:0 0 10px var(--neon-g);" id="counter-val">0</div>
+  <button class="n-btn" style="width:100%; padding:18px; font-size:1.1rem; margin-bottom:10px; background:var(--neon-g)" onclick="addPush()">COUNT PUSH-UP 🦾</button>
+  <button class="n-btn" style="background:var(--neon-r); width:100%;" onclick="resetPush()">RESET</button>
+</div>
+
+<div id-overlay="vault" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">GHOSTVAULT KEY-STORE</div><button class="close-btn" onclick="closeOverlay('vault')">✕</button></div>
+  <textarea id="vault-text" class="n-input" style="width:100%; height:220px; resize:none; margin-bottom:10px;" placeholder="ჩაწერე პირადი სეკრეტული იდეები, კოდები..."></textarea>
+  <button class="n-btn" style="width:100%;" onclick="saveVault()">SECURE SAVE</button>
+</div>
+
+<div id-overlay="converter" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">STORAGE & SPEED CALCULATOR</div><button class="close-btn" onclick="closeOverlay('converter')">✕</button></div>
+  <div class="neon-box">
+    <div style="margin-bottom:10px;"><span style="font-size:0.8rem; font-weight:700; color:var(--neon)">მეგაბაიტი (MB)</span><input type="number" id="c-mb" class="n-input" value="1" oninput="convMB()"></div>
+    <div><span style="font-size:0.8rem; font-weight:700; color:var(--neon)">მეგაბიტი (Mbps / ინტერნეტის სიჩქარე)</span><input type="number" id="c-mbits" class="n-input" oninput="convMbits()"></div>
+  </div>
+</div>
+
+<div id-overlay="tasks" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">QUICK TASKS</div><button class="close-btn" onclick="closeOverlay('tasks')">✕</button></div>
+  <div class="input-row"><input type="text" id="task-input" class="n-input" placeholder="ახალი საქმე..."><button class="n-btn" onclick="addTask()">ADD</button></div>
+  <div class="neon-box" id="tasks-container" style="min-height:150px; background:rgba(0,0,0,0.3)"></div>
+</div>
+
+<div id-overlay="passgen" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">SECURE PASSWORD GENERATOR</div><button class="close-btn" onclick="closeOverlay('passgen')">✕</button></div>
+  <div class="neon-box">
+    <input type="text" id="generated-pass" class="n-input" style="text-align:center; font-family:'Orbitron'; font-weight:700; font-size:1.1rem; color:var(--neon-y)" readonly>
+  </div>
+  <div class="input-row"><button class="n-btn" style="flex:1" onclick="generatePassword()">GENERATE</button><button class="n-btn" style="flex:1; background:var(--neon-c)" onclick="copyPassword()">COPY</button></div>
+</div>
+
+<div id-overlay="network" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">NETWORK MONITOR</div><button class="close-btn" onclick="closeOverlay('network')">✕</button></div>
+  <div class="neon-box">
+    <div class="todo-item"><span style="font-weight:700;">INTERNET STATUS:</span><span id="net-status" style="font-family:'Orbitron'; font-weight:700;">-</span></div>
+    <div class="todo-item"><span style="font-weight:700;">TIMEZONE:</span><span id="net-zone" style="font-family:'Orbitron'; color:var(--neon-c)">-</span></div>
+  </div>
+</div>
+
+<div id-overlay="battery" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">BATTERY MONITOR</div><button class="close-btn" onclick="closeOverlay('battery')">✕</button></div>
+  <div class="neon-box" style="text-align:center; padding:25px 0;">
+    <div style="font-family:'Orbitron'; font-size:3.5rem; font-weight:900; text-shadow:0 0 10px var(--neon-g)" id="bat-perc">--%</div>
+    <div id="bat-status" style="font-weight:700; color:var(--text-m); margin-top:5px; text-transform:uppercase;">LOADING STATUS...</div>
+  </div>
+</div>
+
+<div id-overlay="theme" class="overlay">
+  <div class="overlay-header"><div class="overlay-title">UI THEME CUSTOMIZER</div><button class="close-btn" onclick="closeOverlay('theme')">✕</button></div>
+  <div style="text-align:center; font-weight:600; margin-bottom:5px;">აირჩიე ინტერფეისის ნეონ ფერი:</div>
+  <div class="color-picker">
+    <div class="color-dot" style="background:#a855f7" onclick="changeTheme('#a855f7')"></div>
+    <div class="color-dot" style="background:#06b6d4" onclick="changeTheme('#06b6d4')"></div>
+    <div class="color-dot" style="background:#22c55e" onclick="changeTheme('#22c55e')"></div>
+    <div class="color-dot" style="background:#eab308" onclick="changeTheme('#eab308')"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast">NOTIFICATION</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const s = document.getElementById('splash');
+    s.style.opacity = '0';
+    setTimeout(() => s.remove(), 300);
+  }, 1000);
+  loadTasks();
+});
+
+function updateClock() {
+  const now = new Date(); let h = now.getHours(); let m = now.getMinutes();
+  h = h < 10 ? '0' + h : h; m = m < 10 ? '0' + m : m;
+  document.getElementById('clock').textContent = h + ':' + m;
+  const days = ['კვირა','ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი'];
+  const months = ['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'];
+  document.getElementById('date').textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()];
+}
+setInterval(updateClock, 1000); updateClock();
+
+function openOverlay(id) {
+  const el = document.querySelector(`[id-overlay="${id}"]`);
+  el.style.display = 'flex';
+  setTimeout(() => el.classList.add('active'), 10);
+  if(id === 'network') {
+    document.getElementById('net-status').textContent = navigator.onLine ? 'ONLINE 🟢' : 'OFFLINE 🔴';
+    document.getElementById('net-status').style.color = navigator.onLine ? 'var(--neon-g)' : 'var(--neon-r)';
+    document.getElementById('net-zone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  }
+  if(id === 'battery') updateBattery();
+  if(id === 'weather') fetchWeather();
+}
+function closeOverlay(id) {
+  const el = document.querySelector(`[id-overlay="${id}"]`);
+  el.classList.remove('active');
+  setTimeout(() => el.style.display = 'none', 250);
+}
+
+// 1. STANDARD TIMER LOGIC
+let stdTimerInterval = null;
+let stdTimerTime = 0;
+function startStandardTimer() {
+  clearInterval(stdTimerInterval);
+  const minInput = parseInt(document.getElementById('timer-min').value) || 0;
+  const secInput = parseInt(document.getElementById('timer-sec').value) || 0;
+  stdTimerTime = (minInput * 60) + secInput;
+  if(stdTimerTime <= 0) { showToast('⚠️ შეიყვანეთ დრო!'); return; }
+  
+  document.getElementById('timer-min').value = '';
+  document.getElementById('timer-sec').value = '';
+  updateTimerDisplay();
+
+  stdTimerInterval = setInterval(() => {
+    if(stdTimerTime <= 0) {
+      clearInterval(stdTimerInterval);
+      showToast('🔔 დრო ამოიწურა!');
+      // კიბერ ხმოვანი სიგნალი Audio API-ით
+      try {
+        let actx = new (window.AudioContext || window.webkitAudioContext)();
+        let osc = actx.createOscillator(); let gain = actx.createGain();
+        osc.connect(gain); gain.connect(actx.destination);
+        osc.type = 'sine'; osc.frequency.value = 880; gain.gain.setValueAtTime(0.3, actx.currentTime);
+        osc.start(); osc.stop(actx.currentTime + 0.4);
+      } catch(e) {}
+      return;
+    }
+    stdTimerTime--;
+    updateTimerDisplay();
+  }, 1000);
+}
+function stopStandardTimer() {
+  clearInterval(stdTimerInterval);
+  stdTimerTime = 0;
+  document.getElementById('timer-display').textContent = '00:00';
+  showToast('⏱️ ტაიმერი გაჩერდა');
+}
+function updateTimerDisplay() {
+  let m = Math.floor(stdTimerTime / 60); let s = stdTimerTime % 60;
+  m = m < 10 ? '0' + m : m; s = s < 10 ? '0' + s : s;
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+
+// 2. WEATHER LOGIC (GPS + LIVE API)
+function fetchWeather() {
+  const tDiv = document.getElementById('weath-temp');
+  const sDiv = document.getElementById('weath-status');
+  const iDiv = document.getElementById('weath-icon');
+  sDiv.textContent = "სტატუსი: LOADING...";
+  
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(position => {
+      const lat = position.coords.latitude.toFixed(2);
+      const lon = position.coords.longitude.toFixed(2);
+      
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+        .then(res => res.json())
+        .then(data => {
+          const temp = Math.round(data.current_weather.temperature);
+          const code = data.current_weather.weathercode;
+          tDiv.textContent = `${temp}°C`;
+          
+          let statusText = "მოწმენდილი"; let icon = "☀️";
+          if(code >= 1 && code <= 3) { statusText = "ნაწილობრივ ღრუბლიანი"; icon = "⛅"; }
+          else if(code >= 45 && code <= 48) { statusText = "ნიისლი / ნისლიანი"; icon = "🌫️"; }
+          else if(code >= 51 && code <= 67) { statusText = "წვიმიანი"; icon = "🌧️"; }
+          else if(code >= 71 && code <= 77) { statusText = "თოვლი"; icon = "❄️"; }
+          else if(code >= 80) { statusText = "ძლიერი წვიმა / ელვა"; icon = "⛈️"; }
+          
+          sDiv.textContent = `სტატუსი: ${statusText}`;
+          iDiv.textContent = icon;
+        })
+        .catch(() => { sDiv.textContent = "API ხარვეზი"; tDiv.textContent = "ERROR"; });
+    }, () => {
+      sDiv.textContent = "GPS მიუწვდომელია"; tDiv.textContent = "N/A";
+    });
+  } else { sDiv.textContent = "ბრაუზერის ხარვეზი"; }
+}
+
+// 3. STANDARD CALCULATOR LOGIC
+let calcExpr = "";
+function pressCalc(val) {
+  const d = document.getElementById('calc-display');
+  if(val === 'C') { calcExpr = ""; d.textContent = "0"; }
+  else if(val === 'del') { calcExpr = calcExpr.slice(0, -1); d.textContent = calcExpr || "0"; }
+  else if(val === '=') {
+    if(!calcExpr) return;
+    try {
+      let res = eval(calcExpr);
+      if(res === Infinity || isNaN(res)) res = "შეცდომა";
+      else res = parseFloat(res.toFixed(6));
+      d.textContent = res; calcExpr = res.toString();
+    } catch(e) { d.textContent = "შეცდომა"; calcExpr = ""; }
+  } else {
+    if(calcExpr === "0" && !isNaN(val)) calcExpr = "";
+    calcExpr += val; d.textContent = calcExpr;
+  }
+}
+
+// PUSH-UPS
+let pushCount = parseInt(localStorage.getItem('ut_push')) || 0;
+document.getElementById('counter-val').textContent = pushCount;
+function addPush() { pushCount++; document.getElementById('counter-val').textContent = pushCount; localStorage.setItem('ut_push', pushCount); }
+function resetPush() { pushCount = 0; document.getElementById('counter-val').textContent = 0; localStorage.setItem('ut_push', 0); }
+
+// GHOSTVAULT
+document.getElementById('vault-text').value = localStorage.getItem('ut_vault') || '';
+function saveVault() { localStorage.setItem('ut_vault', document.getElementById('vault-text').value); showToast('🔐 უსაფრთხოდ შენახულია'); }
+
+// STORAGE CALC
+function convMB() { const v = parseFloat(document.getElementById('c-mb').value) || 0; document.getElementById('c-mbits').value = (v * 8).toFixed(1); }
+function convMbits() { const v = parseFloat(document.getElementById('c-mbits').value) || 0; document.getElementById('c-mb').value = (v / 8).toFixed(2); }
+
+// TO-DO TASKS
+let tasks = JSON.parse(localStorage.getItem('ut_tasks')) || [];
+function saveTasks() { localStorage.setItem('ut_tasks', JSON.stringify(tasks)); loadTasks(); }
+function loadTasks() {
+  const container = document.getElementById('tasks-container'); container.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const div = document.createElement('div'); div.className = 'todo-item';
+    div.innerHTML = `<span class="todo-text ${t.done ? 'done' : ''}" onclick="toggleTask(${i})">${t.text}</span><button class="del-btn" onclick="delTask(${i})">✕</button>`;
+    container.appendChild(div);
+  });
+}
+function addTask() {
+  const input = document.getElementById('task-input'); if(!input.value.trim()) return;
+  tasks.push({ text: input.value.trim(), done: false }); input.value = ''; saveTasks();
+}
+function toggleTask(i) { tasks[i].done = !tasks[i].done; saveTasks(); }
+function delTask(i) { tasks.splice(i, 1); saveTasks(); }
+
+// PASSWORD GENERATOR
+function generatePassword() {
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
+  let pass = ""; for(let i=0; i<14; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+  document.getElementById('generated-pass').value = pass;
+}
+function copyPassword() {
+  const p = document.getElementById('generated-pass'); if(!p.value) return;
+  p.select(); p.setSelectionRange(0, 9999); navigator.clipboard.writeText(p.value); showToast('📋 დაკოპირდა კლიპბორდში!');
+}
+
+// BATTERY
+function updateBattery() {
+  if(navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      document.getElementById('bat-perc').textContent = Math.floor(b.level * 100) + '%';
+      document.getElementById('bat-status').textContent = b.charging ? "სტატუსი: CHARGING ⚡" : "სტატუსი: DISCHARGING 🔋";
+    });
+  }
+}
+
+// THEME CUSTOMIZER
+function changeTheme(color) {
+  document.documentElement.style.setProperty('--neon', color);
+  document.documentElement.style.setProperty('--border', color + '33');
+  localStorage.setItem('ut_theme', color);
+}
+const savedTheme = localStorage.getItem('ut_theme'); if(savedTheme) changeTheme(savedTheme);
+
+// RESET ALL
+function clearAllData() {
+  if(confirm('ნამდვილად წავშალოთ ყველა მონაცემი ჰაბიდან?')) { localStorage.clear(); location.reload(); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('active'); setTimeout(() => t.classList.remove('active'), 1800);
+}
+</script>
+</body>
+</html>
